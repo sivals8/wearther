@@ -1,3 +1,4 @@
+
 import {
   CalendarDays,
   CloudSun,
@@ -8,16 +9,21 @@ import {
   CloudRain,
   CloudRainWind,
   Clock,
+  ChevronDown,
 } from "lucide-react";
+
+import { getGreeting } from "./lib/currentGreeting";
 
 import { getWeather } from "./lib/weather";
 import { getWeatherCondition} from "./lib/weatherConditions";
+import { getWeatherOutfitRecommendation } from "./lib/outfitRecommendation";
 import HourlyForecast from "./components/HourlyForecast";
 import DailyForecast from "./components/DailyForecast";
 import LocationMenu from "./components/LocationMenu";
+import LogOutfitButton from "./components/LogOutfitButton";
 import Link from "next/link";
-
 //fetch weather data based on search
+import TodaysRecommendation from "./components/TodaysRecommendation";
 interface HomeProps {
   searchParams: Promise<{
     lat?: string;
@@ -45,11 +51,25 @@ export default async function Home({searchParams}: HomeProps) {
   const isDay = weather.current.is_day === 1;
   const currentWeather = getWeatherCondition(weatherCode, isDay);
   const CurrentWeatherIcon = currentWeather.icon;
-
+  
   //hourly mapping
   const currentHour = weather.current.time.substring(0,13);
   const currentHourIndex = weather.hourly.time.findIndex((time) => {
     return time.startsWith(currentHour);
+  });
+
+  // get precipitation probability for the current hour
+  const currentRainProbability =
+  currentHourIndex >= 0
+    ? weather.hourly.precipitation_probability[currentHourIndex]
+    : 0;
+
+  // generate todays outfit recommendation based on current weather
+  const todayOutfit = getWeatherOutfitRecommendation({
+  temperature: temperature,
+  feelsLike: feelsLike,
+  precipitationProbability: currentRainProbability,
+  windSpeed: weather.current.wind_speed_10m,
   });
 
   const hourlyWeather = weather.hourly.time.slice(0, currentHourIndex === -1 ? 24 : currentHourIndex + 13).map((time, index) => {
@@ -67,9 +87,16 @@ export default async function Home({searchParams}: HomeProps) {
       maxTemperature: Math.round(weather.daily.temperature_2m_max[index]),
       minTemperature: Math.round(weather.daily.temperature_2m_min[index]),
       weatherCode: weather.daily.weather_code[index],
+
+      //weather factors used for outfit recommendation
+      feelsLike: Math.round(weather.daily.apparent_temperature_max[index]),
+      precipitationProbability: weather.daily.precipitation_probability_max[index],
+      windSpeed: weather.daily.wind_speed_10m_max[index],
     };
   })
 
+  //change greeting based on time of day
+  const greeting = getGreeting(currentHourIndex);
 
   return (
     <main
@@ -93,8 +120,8 @@ export default async function Home({searchParams}: HomeProps) {
       <div className="relative mx-auto w-full max-w-md flex-col px-6 pt-4 pb-8 lg:max-w-3xl">
           
           {/*Greeting */}
-          <h2 className="text-xl sm:text-2xl">
-            Good Morning!
+          <h2 className="text-xl font-bold sm:text-2xl">
+            {greeting.message}
           </h2>
           {/* Temperature */}
           <div>
@@ -114,36 +141,11 @@ export default async function Home({searchParams}: HomeProps) {
           </div>
 
           {/*Hourly Forecast*/}
-          <HourlyForecast
-            hourlyWeather={hourlyWeather}
-            currentHourIndex={currentHourIndex}
-          />
-
-          {/* Outfit Recommendation */}
-          <div className = "mt-auto w-full pt-12">
-            <div className="liquid-glass relative mx-auto rounded-2xl p-5">
-              <div className="flex items-center gap-2 text-white">
-                  <Shirt className = "h-5 w-5"/>
-                  <span className = "text-md font-bold">
-                    What Should I Wear?</span>
-              </div>
-              <div className = "mt-3 text-xl font-bold text-pink-200">
-                Hoodie + Light Jacket
-              </div>
-              <div className = "mt-2 text-sm font-light text-white">
-                You wore a hoodie and light jacket at 10ºC last week and rated it comfortable.
-              </div>
-
-            </div>
-          </div>
+          <TodaysRecommendation outfit = {todayOutfit} />
 
           {/*Buttons at Bottom*/}
           <div className = "grid grid-cols-2 pt-6 gap-4">
-            <div className = "liquid-glass button grid grid-rows-2 place-items-center gap-2 rounded-3xl text-white active:scale-95 active:brightness-120 transition-all duration-200">
-              <PlusCircle className = "w-5 h-5  text-white"/>
-              <span className = "text-sm  text-white">Log Outfit</span>
-
-            </div>
+            <LogOutfitButton />
             <div className = "liquid-glass button grid grid-rows-2 place-items-center gap-2 rounded-3xl text-white active:scale-95 active:brightness-120 transition-all duration-200">
               <CalendarDays className = "w-5 h-5  text-white"/>
               <span className = "text-sm  text-white">Past Days</span>

@@ -6,6 +6,7 @@ export interface WeatherData {
       apparent_temperature: number;
       weather_code: number;
       is_day: number;
+      wind_speed_10m: number;
     };
   
     hourly: {
@@ -13,6 +14,7 @@ export interface WeatherData {
       temperature_2m: number[];
       weather_code: number[];
       is_day: number[];
+      precipitation_probability: number[];
     };
   
     daily: {
@@ -20,6 +22,9 @@ export interface WeatherData {
       temperature_2m_max: number[];
       temperature_2m_min: number[];
       weather_code: number[];
+      precipitation_probability_max: number[];
+      wind_speed_10m_max: number[];
+      apparent_temperature_max: number[];
     };
 }
 
@@ -37,17 +42,17 @@ export async function getWeather(
     
     url.searchParams.set(
         "current",
-        "temperature_2m,apparent_temperature,weather_code,is_day"
+        "temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m"
     );
 
     url.searchParams.set(
         "hourly",
-        "temperature_2m,weather_code,is_day"
+        "temperature_2m,weather_code,is_day,precipitation_probability"
     );
 
     url.searchParams.set(
         "daily",
-        "temperature_2m_max,temperature_2m_min,weather_code"
+        "temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,wind_speed_10m_max,apparent_temperature_max"
     );
 
     url.searchParams.set("timezone", "auto");

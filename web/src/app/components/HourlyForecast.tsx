@@ -17,6 +17,7 @@ interface HourlyForecastProps {
   currentHourIndex: number;
 }
 
+
 export default function HourlyForecast({
   hourlyWeather,
   currentHourIndex,
