@@ -35,32 +35,10 @@ export default function TodaysRecommendation({ outfit}: TodaysRecommendationProp
                     )}
                 </div>
 
-                {/*toggle info */}
-                <button
-                    type = "button"
-                    onClick = {handleOutfitClick}
-                    aria-expanded = {isExpanded}
-                    className = "mt-3 flex w-full items-center text-sm font-light text-white gap-2"
-                >
-                    <span>More Details</span>
-                    <ChevronDown 
-                        className = {`h-4 w-4 transition-transform duration-250 ${
-                            isExpanded ? "rotate-180" : ""
-                        }`}
-                    />
-                </button>
-
                 {/*dropdown of full fit */}
-                <div
-                    className = {`grid transition-[grid-template-rows] duration-250 ease-[cubic-bezier(0.45,0.25,0.40,0.65)]  ${
-                        isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                    }`}
-                >
-                    <div className = "min-h-0 overflow-hidden mt-2">
+                    <div className = "min-h-0 overflow-hidden">
                         <div 
-                            className={`text-sm text-white transition-all duration-250 rounded-2xl bg-white/10 p-3  ${
-                            isExpanded ? "pt-3 opacity-100" : "pt-0 opacity-0"
-                        }`}>
+                            className={`text-sm text-white transition-all duration-250 rounded-2xl p-2`}>
                             <div className = "flex flex-row gap-2 items-center">
                                 <PantsIcon className = "h-4 w-4" />
                                 <p>{outfit.bottoms}</p>
@@ -81,8 +59,6 @@ export default function TodaysRecommendation({ outfit}: TodaysRecommendationProp
                             </p>
                         </div>
                     </div>
-
-                </div>
             </div>
         </div>
     )

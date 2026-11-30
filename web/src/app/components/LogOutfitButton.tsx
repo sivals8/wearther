@@ -10,7 +10,8 @@ import {
     footwearOptions,
     accessoryOptions,
 } from "../lib/clothingOptions";
-import { access } from "fs";
+import MultiSelectDropdown from "./MultiSelectDropdown";
+import Dropdown from "./Dropdown";
 export default function LogOutfitButton() {
     //track if the log fit modal is opened
     const [isOpen, setIsOpen] = useState(false);
@@ -22,6 +23,7 @@ export default function LogOutfitButton() {
     function handleCloseModal() {
         setIsOpen(false);
         setOutfitPhoto(null);
+        setSubmitAttempted(false);
 
         if(fileInputRef.current) {
             fileInputRef.current.value = "";
@@ -89,9 +91,9 @@ export default function LogOutfitButton() {
     }, [outfitPhoto]);
 
     //store the clothing the user is wearing
-    const [top, setTop] = useState("");
-    const [outerwear, setOuterwear] = useState("None");
-    const [bottoms, setBottoms] = useState("");
+    const [top, setTop] = useState<string[]>([]);
+    const [outerwear, setOuterwear] = useState("");
+    const [bottoms, setBottoms] = useState<string[]>([]);
     const [footwear, setFootwear] = useState("");
     const [accessories, setAccessories] = useState<string[]>([]);
     const [comfortRating, setComfortRating] = useState("");
@@ -104,8 +106,16 @@ export default function LogOutfitButton() {
 
     ];
     const [notes, setNotes] = useState("");
-    
+    const [submitAttempted, setSubmitAttempted] = useState(false);
 
+    const topError = submitAttempted && top.length === 0;
+    const bottomError = submitAttempted && bottoms.length === 0;
+    const outerwearError = submitAttempted && outerwear === "";
+    const footwearError = submitAttempted && footwear === "";
+    const comfortError = submitAttempted && comfortRating === "";
+
+    const hasError = topError || bottomError || outerwearError || footwearError || comfortError;
+  
     //multi select accessories
     // Add or remove an accessory from the selected list
     function handleAccessoryClick(accessory: string) {
@@ -119,8 +129,10 @@ export default function LogOutfitButton() {
     //collect and submit the users outfit
     function handleSubmitOutfit() {
         //make sure required fields are filled
-        if(!top || !bottoms || !outerwear || !footwear || !comfortRating) {
-            alert("Please complete all required fields.");
+        setSubmitAttempted(true);
+        
+        if(top.length == 0 || bottoms.length == 0 || outerwear === "" || footwear === "" || comfortRating  === "") {
+            //alert("Please complete all required fields.");
             return;
         }
 
@@ -202,7 +214,7 @@ export default function LogOutfitButton() {
                             />
 
                             {photoPreview ? (
-                                <div className = "relative overflow-hiffen rounded-2xl bg-white/10">
+                                <div className = "relative overflow-hidden rounded-2xl bg-white/10">
                                     <img
                                         src = {photoPreview}
                                         alt = "Selected Outfit Preview"
@@ -254,138 +266,56 @@ export default function LogOutfitButton() {
                             <h3 className = "text-md font-bold text-white">
                                 What did you wear?
                             </h3>
+                            <h3 className = "text-xs text-white/50">
+                                Fields marked with * are required.
+                            </h3>
 
                             {/* top selection */}
-                            <div className="mt-3 flex flex-col gap-2">
-                                <label htmlFor = "outfit-top" className = "text-sm text-white/80">
-                                    Top
-                                </label>
-
-                                <div className="relative">
-                                    <select
-                                        id="outfit-top"
-                                        value={top}
-                                        onChange={(event) => setTop(event.target.value)}
-                                        className="w-full appearance-none rounded-xl bg-white/10 p-3 pr-10 text-sm text-white outline-none"
-                                    >
-                                        <option value="" className="bg-slate-900">
-                                            Select a top
-                                        </option>
-
-                                        {topOptions.map((option) => (
-                                            <option
-                                                key={option}
-                                                value={option}
-                                                className="bg-slate-900"
-                                            >
-                                                {option}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
-                                </div>
-
-                            </div>
+                            <MultiSelectDropdown 
+                                label = "Top *"
+                                placeholder="Select tops"
+                                options = {topOptions}
+                                selected = {top}
+                                onChange={setTop}
+                                required = {true}
+                                error = {topError}
+                            />
+                        
 
                             {/* bottoms selection */}
-                            <div className="mt-3 flex flex-col gap-2">
-                                <label htmlFor = "outfit-bottoms" className = "text-sm text-white/80">
-                                    Bottoms
-                                </label>
+                           
+                            <MultiSelectDropdown 
+                                label = "Bottoms *"
+                                placeholder="Select bottoms"
+                                options = {bottomsOptions}
+                                selected = {bottoms}
+                                onChange={setBottoms}
+                                required = {true}
+                                error = {bottomError}
+                            />
 
-                                <div className="relative">
-                                    <select
-                                        id="outfit-bottoms"
-                                        value={bottoms}
-                                        onChange={(event) => setBottoms(event.target.value)}
-                                        className="w-full appearance-none rounded-xl bg-white/10 p-3 pr-10 text-sm text-white outline-none"
-                                    >
-                                        <option value="" className="bg-slate-900">
-                                            Select a bottom
-                                        </option>
-
-                                        {bottomsOptions.map((option) => (
-                                            <option
-                                                key={option}
-                                                value={option}
-                                                className="bg-slate-900"
-                                            >
-                                                {option}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
-                                </div>
-
-                            </div>
 
                             {/* outerwear selection */}
-                            <div className="mt-3 flex flex-col gap-2">
-                                <label htmlFor = "outfit-outerwear" className = "text-sm text-white/80">
-                                    Outerwear
-                                </label>
-
-                                <div className="relative">
-                                    <select
-                                        id="outfit-outerwear"
-                                        value={outerwear}
-                                        onChange={(event) => setOuterwear(event.target.value)}
-                                        className="w-full appearance-none rounded-xl bg-white/10 p-3 pr-10 text-sm text-white outline-none"
-                                    >
-                                        <option value="" className="bg-slate-900">
-                                            Select an outer layer
-                                        </option>
-
-                                        {outerWearOptions.map((option) => (
-                                            <option
-                                                key={option}
-                                                value={option}
-                                                className="bg-slate-900"
-                                            >
-                                                {option}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
-                                </div>
-
-                            </div>
+                            <Dropdown 
+                                label = "Outerwear *"
+                                placeholder="Select outer layer"
+                                options = {outerWearOptions}
+                                selected = {outerwear}
+                                onChange={setOuterwear}
+                                required = {true}
+                                error = {outerwearError}
+                            />
 
                             {/* footwear selection */}
-                            <div className="mt-3 flex flex-col gap-2">
-                                <label htmlFor = "outfit-footwear" className = "text-sm text-white/80">
-                                    Footwear
-                                </label>
-
-                                <div className="relative">
-                                    <select
-                                        id="outfit-footwear"
-                                        value={footwear}
-                                        onChange={(event) => setFootwear(event.target.value)}
-                                        className="w-full appearance-none rounded-xl bg-white/10 p-3 pr-10 text-sm text-white outline-none"
-                                    >
-                                        <option value="" className="bg-slate-900">
-                                            Select your footwear
-                                        </option>
-
-                                        {footwearOptions.map((option) => (
-                                            <option
-                                                key={option}
-                                                value={option}
-                                                className="bg-slate-900"
-                                            >
-                                                {option}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
-                                </div>
-
-                            </div>
+                            <Dropdown 
+                                label = "Footwear *"
+                                placeholder="Select footwear"
+                                options = {footwearOptions}
+                                selected = {footwear}
+                                onChange={setFootwear}
+                                required = {true}
+                                error = {footwearError}
+                            />
 
                             {/* accessories selection */}
                             <div className="mt-3 flex flex-col gap-2">
@@ -414,8 +344,10 @@ export default function LogOutfitButton() {
 
                             {/*Comfort Rating */}
                             <div className = "mt-6">
-                                <h3 className = "text-md font-bold text-white">
-                                    How comfortable were you?
+                                <h3 className = {`text-sm ${
+                                    comfortError ? "text-red-400" : "text-white/80"
+                                }`}>
+                                    Please select a comfort rating. *
                                 </h3>
                                 
                                 <div className = "mt-3 flex flex-wrap justify-center gap-2">
@@ -452,12 +384,18 @@ export default function LogOutfitButton() {
                                 />
                             </div>
 
+                            {/*if theres error tell them to fix */}
+                            {hasError && (
+                                <p className = "mt-3 text-sm text-red-400">
+                                    Please complete all required fields.
+                                </p>
+
+                            )}
                             {/*submit outfit button */}
                             <button 
                                 type = "button"
                                 onClick={handleSubmitOutfit}
                                 className = "mt-6 w-full rounded-xl bg-pink-200 p-3 text-sm font-bold text-slate-900 transition-all duration-200 active:scale-95">
-                                   
                                     Save Outfit
                             </button>
 
