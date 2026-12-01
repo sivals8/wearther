@@ -21,6 +21,7 @@ import HourlyForecast from "./components/HourlyForecast";
 import DailyForecast from "./components/DailyForecast";
 import LocationMenu from "./components/LocationMenu";
 import LogOutfitButton from "./components/LogOutfitButton";
+import LiveLocation from "./components/LiveLocation";
 import Link from "next/link";
 //fetch weather data based on search
 import TodaysRecommendation from "./components/TodaysRecommendation";
@@ -36,6 +37,9 @@ export default async function Home({searchParams}: HomeProps) {
 
   //fetch latest weather data
   const params = await searchParams;
+
+  //check if a location has already been selected
+  const hasSelectedLocation = Boolean(params.lat && params.lon);
 
   //if no location selected, default to hammy for now, live location weather later
   const latitude = params.lat ? Number(params.lat) : 43.2557;
@@ -105,6 +109,7 @@ export default async function Home({searchParams}: HomeProps) {
         backgroundImage: "url('/images/rainybg.jpg')",
       }}
     >
+      <LiveLocation hasSelectedLocation = {hasSelectedLocation} />
       <div>
         {/*location */}
         <div className="relative mx-auto w-full max-w-md flex-col pt-4 lg:max-w-3xl">
