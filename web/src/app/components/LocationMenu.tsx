@@ -243,7 +243,7 @@ export default function LocationMenu({cityName}: LocationMenuProps) {
                     }
                 }}
                 placeholder="Search for a city..."
-                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/60"
+                className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/60"
               />
             </div>
 

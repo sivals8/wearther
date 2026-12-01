@@ -380,7 +380,7 @@ export default function LogOutfitButton() {
                                 onChange={(event) => setNotes(event.target.value)}
                                 placeholder="Anything else about your outfit?"
                                 rows = {3}
-                                className = "mt-2 w-full resize-none rounded-xl bg-white/10 p-3 text-sm text-white outline-none" 
+                                className = "mt-2 w-full resize-none rounded-xl bg-white/10 p-3 text-base text-white outline-none" 
                                 />
                             </div>
 
