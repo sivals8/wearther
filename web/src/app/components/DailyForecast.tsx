@@ -47,7 +47,7 @@ export default function DailyForecast({ dailyWeather }: DailyForecastProps) {
         {/* forecast heading */}
         <div className="flex items-center gap-2 text-white">
           <CalendarDays className="h-4 w-4" />
-          <span className="text-sm font-bold">Daily Forecast</span>
+          <span className="text-sm ">7-DAY FORECAST</span>
         </div>
 
         <div className="mt-4 flex flex-col gap-3">
@@ -90,11 +90,11 @@ export default function DailyForecast({ dailyWeather }: DailyForecastProps) {
                   type="button"
                   onClick={() => handleDayClick(index)}
                   aria-expanded={isExpanded}
-                  className="flex w-full items-center justify-between px-3 py-2 text-sm text-white"
+                  className="flex w-full items-center justify-between px-3 py-2 text-md text-white"
                 >
                   <span className="w-24 text-left">{dayName}</span>
 
-                  <WeatherIcon className="h-5 w-5" />
+                  <WeatherIcon className="h-6 w-6" />
 
                   <div className="flex items-center gap-3">
                     <span className="font-bold">
@@ -106,7 +106,7 @@ export default function DailyForecast({ dailyWeather }: DailyForecastProps) {
                     </span>
 
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-250 ease-in-out ${
+                      className={`h-5 w-5 transition-transform duration-250 ease-in-out ${
                         isExpanded ? "rotate-180" : ""
                       }`}
                     />
@@ -133,7 +133,7 @@ export default function DailyForecast({ dailyWeather }: DailyForecastProps) {
                                 {/* high and low temperatures */}
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="rounded-xl bg-white/10 p-3">
-                                    <p className="text-xs text-white/60">
+                                    <p className="text-sm text-white/60">
                                         High
                                     </p>
                                     <p className="mt-1 text-2xl font-bold">
@@ -142,7 +142,7 @@ export default function DailyForecast({ dailyWeather }: DailyForecastProps) {
                                     </div>
 
                                     <div className="rounded-xl bg-white/10 p-3">
-                                    <p className="text-xs text-white/60">
+                                    <p className="text-sm text-white/60">
                                         Low
                                     </p>
                                     <p className="mt-1 text-2xl font-bold">
@@ -154,7 +154,7 @@ export default function DailyForecast({ dailyWeather }: DailyForecastProps) {
                                 {/* fit recommendation */}
                                 <div className="flex flex-col mt-3 rounded-xl bg-white/10 p-3 mb-3 gap-2">
                                     <div className = "flex flex-row items-center text-sm text-pink-200 gap-3">
-                                        <TShirtIcon className=" h-3.5 w-3.5 text-white" />
+                                        <TShirtIcon className=" h-4 w-4 text-white" />
                                         <p className = "">{outfit.top}</p>
                                     </div>
                                     {outfit.outerwear !== "None" && (

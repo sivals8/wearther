@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Menu, MapPin, Search } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { Menu, MapPin, Search, LocateFixed } from "lucide-react";
 import { searchCities, type City } from "../lib/geocoding";
 import { useRouter } from "next/navigation";
 
@@ -28,7 +28,10 @@ export default function LocationMenu({cityName}: LocationMenuProps) {
 
   const [mounted, setMounted] = useState(false);
 
-  
+  //for live location
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
+  const locationRequestID = useRef(0);
 
   useEffect(()=> {
     //don't search when menu closed or search len too short
@@ -68,6 +71,82 @@ export default function LocationMenu({cityName}: LocationMenuProps) {
     };
   }, [query, isOpen]);
 
+  //resetting states when location menus closed
+  function handleCloseModal() {
+    //increment request when the modal closes
+    locationRequestID.current++;
+    setIsOpen(false);
+    setLocationError("");
+    setIsLocating(false);
+    setQuery("");
+    setCities([]);
+    setIsLoading(false);
+  }
+
+  //get users current location
+  function handleCurrentLocation() { 
+
+    const requestID = ++locationRequestID.current;
+    setLocationError("");
+
+    //check if geolocation suppoerted
+    if(!navigator.geolocation) {
+      setLocationError("Location services are unavailable.");
+      return;
+
+    }
+    //if location services available,
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+
+        //ignore outdated requests
+        if(requestID !== locationRequestID.current) {
+          return;
+        }
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        const params = new URLSearchParams({
+          lat: latitude.toFixed(5),
+          lon: longitude.toFixed(5),
+          city: "Current Location",
+        });
+
+        handleCloseModal();
+        router.push(`/?${params.toString()}`);
+        
+      },
+      (error) => {
+
+        //ignore outdated requests
+        if(requestID !== locationRequestID.current) {
+          return;
+        }
+        
+        setIsLocating(false);
+        if(error.code === 1) {
+          setLocationError("Location permission was denied.");
+        }
+        else
+        {
+          setLocationError("Unable to retrieve your location.")
+        }
+
+          
+      }, 
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 300000,
+      }
+    );
+    
+  }
+
+
+
   //city selection handling
     function handleCitySelect(city: City) {
       //store the selected city's information in the URL
@@ -78,9 +157,7 @@ export default function LocationMenu({cityName}: LocationMenuProps) {
       params.set("city", city.name);
 
       //close menu clear searck they made
-      setIsOpen(false);
-      setQuery("");
-      setCities([]);
+      handleCloseModal();
 
       // navigate to the dashboard with the selected location
       router.push(`/?${params.toString()}`);
@@ -113,7 +190,7 @@ export default function LocationMenu({cityName}: LocationMenuProps) {
           {/* Background overlay: tap outside to close */}
           <div
             className="absolute inset-0 bg-black/40"
-            onClick={() => setIsOpen(false)}
+            onClick={handleCloseModal}
           />
 
           {/* Location panel covering the top half of the screen */}
@@ -123,8 +200,33 @@ export default function LocationMenu({cityName}: LocationMenuProps) {
               Locations
             </h2>
 
+            {/*try getting current location */}
+            <button 
+              type = "button"
+              onClick={handleCurrentLocation}
+              disabled={isLocating}
+              className = "flex w-full mt-2 items-center gap-3 rounded-xl bg-white/10 p-3 text-left text-sm text-pink-200 transition-all duration-200 hover:bg-white/20 disabled:opacity-50"
+            >
+              <LocateFixed 
+                className = {`h-5 w-5 ${
+                    isLocating ? "animate-pulse" : ""
+                }`}
+              />
+
+              <span>
+                {isLocating ? "Getting your location..." : "Current Location"}
+              </span>
+            </button>
+
+            {/*location errors appear after */}
+            {locationError && (
+              <p className="mt-2 text-xs text-red-400">
+                {locationError}
+              </p>
+            )}
+
             {/* City search */}
-            <div className="mt-6 flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3">
+            <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3">
               <Search className="h-5 w-5" />
 
               <input
@@ -144,7 +246,6 @@ export default function LocationMenu({cityName}: LocationMenuProps) {
                 className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/60"
               />
             </div>
-
 
             {/*Search Results */}
             <div className = "mt-3 max-h-48 space-y-2 overflow-y-auto overscroll-contain">
